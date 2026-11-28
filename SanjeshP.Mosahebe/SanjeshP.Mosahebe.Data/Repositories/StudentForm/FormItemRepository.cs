@@ -51,8 +51,32 @@ namespace SanjeshP.Mosahebe.Data.Repositories.StudentForm
             return await TableNoTracking
                 .Include(f => f.FormItemCoefficient)
                 .Include(f => f.FormItemCategory)
+                .Include(f=>f.FormItemFields)
                 .Where(f => !f.IsDeleted)
                 .ToListAsync(cancellationToken);
+        }
+
+
+
+        public async Task<IEnumerable<FormItem>> GetFormItemsByExamFieldIdsAsync(IEnumerable<int> examFieldIds, CancellationToken cancellationToken)
+        {
+            var ids = examFieldIds?.Distinct().ToList() ?? new List<int>();
+            if (ids.Count == 0) return new List<FormItem>();
+
+            return await TableNoTracking
+                .Include(f => f.FormItemCoefficient)
+                .Include(f => f.FormItemCategory)
+                .Where(f => !f.IsDeleted && f.FormItemFields.Any(x => !x.IsDeleted && ids.Contains(x.ExamFieldID)))
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<bool> IsFormItemAllowedForExamFieldsAsync(int formItemId, IEnumerable<int> examFieldIds, CancellationToken cancellationToken)
+        {
+            var ids = examFieldIds?.Distinct().ToList() ?? new List<int>();
+            if (ids.Count == 0) return false;
+
+            return await TableNoTracking
+                .AnyAsync(f => f.Id == formItemId && !f.IsDeleted && f.FormItemFields.Any(x => !x.IsDeleted && ids.Contains(x.ExamFieldID)), cancellationToken);
         }
     }
 

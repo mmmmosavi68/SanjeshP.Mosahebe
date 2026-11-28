@@ -1,0 +1,14 @@
+﻿@{
+    var formItemId = ViewData["FormItemId"];
+}
+<div class="modal-body" id="form_item_field_body">
+    <span>در حال بارگذاری...</span>
+</div>
+
+<script>
+    (function () {
+        var formItemId = '@formItemId';
+        var url = '@Url.Action("FormItemFieldList", "FormItemField", new { area = "StudentForm" })' + '?formItemId=' + encodeURIComponent(formItemId);
+        $("#form_item_field_body").load(url);
+    })();
+</script>

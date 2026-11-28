@@ -56,7 +56,8 @@ namespace SanjeshP.Mosahebe.Presentation.Controllers
                 AllMaxScore = f.AllMaxScore,
                 IsActive = f.IsActive,
                 CoefficientTitle = f.FormItemCoefficient?.Title,
-                CategoryTitle = f.FormItemCategory?.Title
+                CategoryTitle = f.FormItemCategory?.Title,
+                NumberFiled=f.FormItemFields.Count()
             });
 
             return PartialView("FormItemList", model);

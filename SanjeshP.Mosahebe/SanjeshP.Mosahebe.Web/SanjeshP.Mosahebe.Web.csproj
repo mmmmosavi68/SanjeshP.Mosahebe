@@ -110,16 +110,16 @@
 
   <ItemGroup>
     <Reference Include="Aspose.Cells">
-      <HintPath>D:\Office_Project\App\Portal_Payeh_Per\Bin\Aspose.Cells.dll</HintPath>
+      <HintPath>..\..\DLL\Aspose.Cells.dll</HintPath>
     </Reference>
     <Reference Include="Aspose.License">
-      <HintPath>D:\Office_Project\App\Portal_Payeh_Per\Bin\Aspose.License.dll</HintPath>
+      <HintPath>..\..\DLL\Aspose.License.dll</HintPath>
     </Reference>
     <Reference Include="Aspose.Pdf">
-      <HintPath>D:\Office_Project\App\Portal_Payeh_Per\Bin\Aspose.Pdf.dll</HintPath>
+      <HintPath>..\..\DLL\Aspose.Pdf.dll</HintPath>
     </Reference>
     <Reference Include="Aspose.Words">
-      <HintPath>D:\Office_Project\App\Portal_Payeh_Per\Bin\Aspose.Words.dll</HintPath>
+      <HintPath>..\..\DLL\Aspose.Words.dll</HintPath>
     </Reference>
   </ItemGroup>
 

@@ -12,6 +12,7 @@ namespace SanjeshP.Mosahebe.Presentation.ViewModels
         public double OneMaxScore { get; set; }
         public double AllMaxScore { get; set; }
         public bool IsActive { get; set; }
+        public int NumberFiled { get; set; } 
 
         // Foreign Keys
         public int FormItemCoefficientId { get; set; }

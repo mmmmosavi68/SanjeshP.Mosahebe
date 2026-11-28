@@ -1,0 +1,180 @@
+﻿@using SanjeshP.Mosahebe.Presentation.ViewModels
+@model IEnumerable<FormItemFieldViewModel>
+
+@{
+    int i = 1;
+    var formItemId = ViewData["FormItemId"] as int? ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <button type="button" id="btn_add_selected_fields" class="btn btn-success" onclick="addSelectedFieldsToFormItem()" disabled>
+        افزودن انتخاب‌شده‌ها (<span id="selected_fields_count">0</span>)
+    </button>
+    <small class="text-muted">برای انتخاب همه، چک‌باکس سرستون را بزنید. اگر جستجو کرده باشید فقط نتایج فیلترشده انتخاب می‌شوند.</small>
+</div>
+
+<table class="table table-striped table-hover" id="tbl_fieldsnotassigned_formitem">
+    <thead>
+        <tr>
+            <th style="width:40px"><input type="checkbox" id="chk_all_fields" /></th>
+            <th>#</th>
+            <th>کد استاندارد</th>
+            <th>عنوان رشته</th>
+            <th>عملیات</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr id="fieldtr_@item.Id">
+                <td><input type="checkbox" class="field-chk" value="@item.Id" /></td>
+                <td>@i</td>
+                <td>@item.StandardCode</td>
+                <td>@item.ExamFieldTitle</td>
+                <td>
+                    <button type="button" class="btn btn-success btn-sm" onclick="addFieldToFormItem('@item.Id', '@formItemId')">افزودن</button>
+                </td>
+            </tr>
+            i++;
+        }
+    </tbody>
+</table>
+
+<script src="~/js/bootstrap-confirmation.min.js"></script>
+<script src="~/admin/plugins/datatables/jquery.datatables.min.js"></script>
+<script src="~/admin/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+
+<script>
+    var currentFormItemId = '@formItemId';
+    var tblFields;
+
+    $(function () {
+        tblFields = $('#tbl_fieldsnotassigned_formitem').DataTable({
+            paging: true,
+            searching: true,
+            lengthChange: true,
+            ordering: true,
+            info: true,
+            autoWidth: false,
+            order: [[1, 'asc']],
+            columnDefs: [{ orderable: false, targets: [0, 4] }],
+            language: {
+                search: "جستجو:",
+                lengthMenu: "نمایش _MENU_ مورد",
+                info: "نمایش _START_ تا _END_ از _TOTAL_ مورد",
+                paginate: { previous: "قبل", next: "بعد" },
+                zeroRecords: "رکوردی یافت نشد"
+            }
+        });
+
+        // انتخاب همه (فقط ردیف‌های فیلترشده، در همه صفحه‌ها)
+        $('#chk_all_fields').on('change', function () {
+            tblFields.$('.field-chk', { search: 'applied' }).prop('checked', this.checked);
+            updateSelectedState();
+        });
+
+        $('#tbl_fieldsnotassigned_formitem').on('change', '.field-chk', updateSelectedState);
+
+        // با جستجو یا تغییر صفحه، وضعیت چک‌باکس سرستون به‌روز شود
+        tblFields.on('draw', updateSelectedState);
+    });
+
+    function updateSelectedState() {
+        var totalChecked = tblFields.$('.field-chk:checked').length;
+        var filteredTotal = tblFields.$('.field-chk', { search: 'applied' }).length;
+        var filteredChecked = tblFields.$('.field-chk:checked', { search: 'applied' }).length;
+
+        $('#selected_fields_count').text(totalChecked);
+        $('#btn_add_selected_fields').prop('disabled', totalChecked === 0);
+
+        var all = document.getElementById('chk_all_fields');
+        all.checked = filteredTotal > 0 && filteredChecked === filteredTotal;
+        all.indeterminate = filteredChecked > 0 && filteredChecked < filteredTotal;
+    }
+
+    function getAntiForgeryToken() {
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        return tokenInput ? tokenInput.value : null;
+    }
+
+    function reloadFormItemFieldList(formItemId) {
+        const listUrl = '@Url.Action("FormItemFieldList", "FormItemField", new { area = "StudentForm" })' + '?formItemId=' + encodeURIComponent(formItemId);
+        $("#form_item_field_body").load(listUrl);
+    }
+
+    // افزودن گروهی
+    function addSelectedFieldsToFormItem() {
+        var checked = tblFields.$('.field-chk:checked');
+        var ids = checked.map(function () { return $(this).val(); }).get();
+
+        if (ids.length === 0) {
+            iziToast.warning({ message: 'هیچ رشته‌ای انتخاب نشده است.' });
+            return;
+        }
+
+        const url = '@Url.Action("AddFieldsToFormItem", "FormItemField", new { area = "StudentForm" })';
+        const token = getAntiForgeryToken();
+        var btn = $('#btn_add_selected_fields');
+        btn.prop('disabled', true);
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            traditional: true,
+            data: { formItemId: currentFormItemId, fieldIds: ids },
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            success: function (res) {
+                if (res && (res.success === true || res.isSuccess === true)) {
+                    tblFields.rows(checked.closest('tr')).remove().draw(false);
+                    $('#chk_all_fields').prop('checked', false).prop('indeterminate', false);
+                    updateSelectedState();
+                    iziToast.success({ message: res.message || 'رشته‌ها با موفقیت اضافه شدند.' });
+                    reloadFormItemFieldList(currentFormItemId);
+                } else {
+                    btn.prop('disabled', false);
+                    iziToast.error({ message: (res && res.message) ? res.message : 'خطا در افزودن رشته‌ها.' });
+                }
+            },
+            error: function (xhr) {
+                btn.prop('disabled', false);
+                let msg = 'خطایی رخ داده است.';
+                try {
+                    if (xhr.responseJSON && xhr.responseJSON.message)
+                        msg = xhr.responseJSON.message;
+                } catch { }
+                iziToast.error({ message: msg });
+            }
+        });
+    }
+
+    // افزودن تکی (مثل قبل)
+    function addFieldToFormItem(fieldId, formItemId) {
+        const url = '@Url.Action("AddFieldToFormItem", "FormItemField", new { area = "StudentForm" })';
+        const token = getAntiForgeryToken();
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: { formItemId: formItemId, fieldId: fieldId },
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            success: function (res) {
+                if (res && (res.success === true || res.isSuccess === true)) {
+                    tblFields.row($("#fieldtr_" + fieldId)).remove().draw(false);
+                    updateSelectedState();
+                    iziToast.success({ message: res.message || 'رشته با موفقیت اضافه شد.' });
+                    reloadFormItemFieldList(formItemId);
+                } else {
+                    iziToast.error({ message: (res && res.message) ? res.message : 'خطا در افزودن رشته.' });
+                }
+            },
+            error: function (xhr) {
+                let msg = 'خطایی رخ داده است.';
+                try {
+                    if (xhr.responseJSON && xhr.responseJSON.message)
+                        msg = xhr.responseJSON.message;
+                } catch { }
+                iziToast.error({ message: msg });
+            }
+        });
+    }
+</script>

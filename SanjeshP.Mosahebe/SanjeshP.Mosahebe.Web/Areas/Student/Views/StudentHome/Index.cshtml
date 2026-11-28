@@ -7,7 +7,10 @@
 <div class="container mt-4">
 
     <h3>انتخاب فرم</h3>
-
+    @if (!Model.Any())
+{
+    <div class="alert alert-warning">فرمی برای رشتهٔ شما تعریف نشده است. در صورت نیاز با مسئول مربوطه تماس بگیرید.</div>
+}
     <div class="row mb-3">
         <div class="col-md-4">
             <select id="formSelect" class="form-control">

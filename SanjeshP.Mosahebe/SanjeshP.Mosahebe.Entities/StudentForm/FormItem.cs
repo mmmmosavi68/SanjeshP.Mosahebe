@@ -31,7 +31,7 @@ namespace SanjeshP.Mosahebe.Entities.StudentForm
         public FormItemCategory FormItemCategory { get; set; }
 
         public ICollection<FormItemDefinition> FormItemDefinitions { get; set; }
-
+        public ICollection<FormItemField> FormItemFields { get; set; } = new List<FormItemField>();
         public int FormItemCoefficientId { get; set; }
         public FormItemCoefficient FormItemCoefficient { get; set; }
     }

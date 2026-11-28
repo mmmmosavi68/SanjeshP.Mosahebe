@@ -16,5 +16,9 @@ namespace SanjeshP.Mosahebe.Data.Contracts.StudentForm
         Task AddFormItemAsync(FormItem formItem, CancellationToken cancellationToken);
         Task UpdateFormItemAsync(FormItem formItem, CancellationToken cancellationToken);
         Task DeleteFormItemAsync(int id, CancellationToken cancellationToken);
+
+
+        Task<IEnumerable<FormItem>> GetFormItemsByExamFieldIdsAsync(IEnumerable<int> examFieldIds, CancellationToken cancellationToken);
+        Task<bool> IsFormItemAllowedForExamFieldsAsync(int formItemId, IEnumerable<int> examFieldIds, CancellationToken cancellationToken);
     }
 }

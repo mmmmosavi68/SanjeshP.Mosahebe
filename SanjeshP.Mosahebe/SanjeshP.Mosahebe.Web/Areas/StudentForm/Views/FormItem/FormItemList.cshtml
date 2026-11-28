@@ -22,6 +22,7 @@
                 <th>حداکثر امتیاز تکی</th>
                 <th>حداکثر امتیاز کل</th>
                 <th>زیردسته</th>
+                <th>تعداد رشته متصل</th>
                 <th>وضعیت</th>
                 <th>عملیات</th>
             </tr>
@@ -41,9 +42,13 @@
                     <td>@item.OneMaxScore</td>
                     <td>@item.AllMaxScore</td>
                     <td>@item.CategoryTitle</td>
+                    <td>@item.NumberFiled</td>
                     <td>@(item.IsActive ? "فعال" : "غیرفعال")</td>
                     <td>
                         <div class="d-flex justify-content-center gap-1">
+                            <a class="btn btn-sm btn-outline-success" onclick="OpenFormItemFields('@item.Id','@item.Title')" title="رشته‌های فرم">
+    <i class="fa fa-layer-group"></i>
+</a>
                             <a class="btn btn-sm btn-outline-info" onclick="OpenFormItemDefinition('@item.Id','@item.Title')" title="تعریف آیتم">
                                 <i class="fa fa-plus"></i>
                             </a>
@@ -111,6 +116,10 @@
     function OpenFormItemDefinition(id,title) {
         openModal('تعریف آیتم‌های فرم _ ' +title, '/StudentForm/FormItemDefinition/Index?formItemId=' + id, true);
     }
+
+    function OpenFormItemFields(id, title) {
+    openModal('رشته‌های فرم _ ' + title, '/StudentForm/FormItemField/Index?formItemId=' + id, false);
+}
 
     function DeleteFormItem(id) {
         $.ajax({

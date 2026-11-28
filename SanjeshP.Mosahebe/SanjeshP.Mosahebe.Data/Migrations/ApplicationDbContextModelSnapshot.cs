@@ -1642,6 +1642,46 @@ namespace SanjeshP.Mosahebe.Data.Migrations
                     b.ToTable("FormItemDefinitions");
                 });
 
+            modelBuilder.Entity("SanjeshP.Mosahebe.Entities.StudentForm.FormItemField", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExamFieldID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FormItemID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HostIp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamFieldID");
+
+                    b.HasIndex("FormItemID");
+
+                    b.ToTable("FormItemFields");
+                });
+
             modelBuilder.Entity("SanjeshP.Mosahebe.Entities.StudentForm.StudentFormSubmission", b =>
                 {
                     b.Property<int>("Id")
@@ -2453,6 +2493,21 @@ namespace SanjeshP.Mosahebe.Data.Migrations
                     b.HasOne("SanjeshP.Mosahebe.Entities.StudentForm.FormItem", "FormItem")
                         .WithMany("FormItemDefinitions")
                         .HasForeignKey("FormItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SanjeshP.Mosahebe.Entities.StudentForm.FormItemField", b =>
+                {
+                    b.HasOne("SanjeshP.Mosahebe.Entities.Exam.ExamField", "ExamFields")
+                        .WithMany()
+                        .HasForeignKey("ExamFieldID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SanjeshP.Mosahebe.Entities.StudentForm.FormItem", "FormItems")
+                        .WithMany("FormItemFields")
+                        .HasForeignKey("FormItemID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

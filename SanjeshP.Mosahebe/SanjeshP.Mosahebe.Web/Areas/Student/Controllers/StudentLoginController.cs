@@ -61,7 +61,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             return View(); // صفحه‌ای که انتخاب روش ورود را نمایش می‌دهد
         }
@@ -70,7 +70,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [HttpGet]
         public IActionResult LoginCodeRahgiri()
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             return PartialView();
         }
@@ -79,7 +79,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LoginCodeRahgiri(LoginCodeRahgiriViewModel model, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             if (!ModelState.IsValid)
                 return PartialView(model);
@@ -111,7 +111,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [HttpGet]
         public IActionResult LoginOTP()
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             return PartialView();
         }
@@ -120,7 +120,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LoginOTP(LoginOTPViewModel model, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             if (!ModelState.IsValid)
                 return PartialView(model);
@@ -190,7 +190,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> StudentTwoFactorAuthentication(StudentTwoFactorAuthenticationViewModel model, string nationalCode, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             if (!ModelState.IsValid)
             {

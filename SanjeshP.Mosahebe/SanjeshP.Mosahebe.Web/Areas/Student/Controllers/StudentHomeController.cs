@@ -66,13 +66,18 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
             _env = env;
             _uploadedFileRepository = uploadedFileRepository;
             _siteSettings = siteSettings.Value;
+            _studentRepository = studentRepository; 
         }
 
         // GET: /Student/StudentHome
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
-            var forms = await _formItemRepository.GetFormItemsWithIncludesAsync(cancellationToken);
+            //return Redirect("/SharedError/AccessDenied");
+            //var forms = await _formItemRepository.GetFormItemsWithIncludesAsync(cancellationToken);
+            //return View(forms.OrderBy(f => f.FormItemCategory.Order));
+
+            var fieldIds = await GetStudentExamFieldIdsAsync(cancellationToken);
+            var forms = await _formItemRepository.GetFormItemsByExamFieldIdsAsync(fieldIds, cancellationToken);
             return View(forms.OrderBy(f => f.FormItemCategory.Order));
         }
 
@@ -83,6 +88,9 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
             if (form == null)
                 return NotFound();
 
+            var fieldIds = await GetStudentExamFieldIdsAsync(cancellationToken);
+            if (!await _formItemRepository.IsFormItemAllowedForExamFieldsAsync(formId, fieldIds, cancellationToken))
+                return Redirect("/SharedError/AccessDenied");
             //var FormItemDefinitions = await _formItemDefinitionRepository.GetByFormItemIdAsync(form.Id, cancellationToken);
             //var FormItemCoefficientDefinitions = await _coefficientDefinitionRepository.GetByCoefficientIdAsync(form.FormItemCoefficientId, cancellationToken);
 
@@ -115,7 +123,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
 
         public async Task<IActionResult> SubmitForm(FormSubmissionViewModel model, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             if (!ModelState.IsValid)
                 return BadRequest("اطلاعات فرم ناقص است");
@@ -127,6 +135,10 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
             var studentNationalCode = User.FindFirst("NationalCode")?.Value;
             if (string.IsNullOrEmpty(studentNationalCode))
                 return BadRequest("کد ملی داوطلب نامعتبر است.");
+
+            var allowedFieldIds = await GetStudentExamFieldIdsAsync(cancellationToken);
+            if (!await _formItemRepository.IsFormItemAllowedForExamFieldsAsync(model.FormId, allowedFieldIds, cancellationToken))
+                return BadRequest("این فرم برای رشتهٔ شما قابل ثبت نیست.");
 
             var fileSettings = _siteSettings.FileSettings ?? new FileSettings();
             var allowedExt = new HashSet<string>(fileSettings.AllowedUploadExtensions ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
@@ -357,7 +369,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
 
         public async Task<IActionResult> SubmissionDataList(CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             try
             {
@@ -434,7 +446,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [HttpGet]
         public async Task<IActionResult> SubmissionDataDetail(int id, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             try
             {
@@ -492,7 +504,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
 
         public async Task<IActionResult> DeleteSubmissionData(int submissionId, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             try
             {
@@ -516,7 +528,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
         [Authorize]
         public async Task<IActionResult> DownloadSubmissionFile(int submissionDataId, CancellationToken cancellationToken)
         {
-            return Redirect("/SharedError/AccessDenied");
+            //return Redirect("/SharedError/AccessDenied");
 
             // دریافت داده‌ی دقیق submission-data (نام فایل در data.Value)
             var data = await _submissionDataRepository.GetSubmissionDataByIdAsync(submissionDataId, cancellationToken);
@@ -552,6 +564,20 @@ namespace SanjeshP.Mosahebe.Web.Areas.Student.Controllers
 
             var stream = System.IO.File.OpenRead(normalized);
             return File(stream, contentType, fileName);
+        }
+
+
+        private async Task<List<int>> GetStudentExamFieldIdsAsync(CancellationToken cancellationToken)
+        {
+            if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var studentId))
+                return new List<int>();
+
+            var student = await _studentRepository.GetStudentByIdAsync(studentId, cancellationToken);
+            return student?.StudentFields?
+                .Where(sf => !sf.IsDeleted)
+                .Select(sf => sf.ExamFieldId)
+                .Distinct()
+                .ToList() ?? new List<int>();
         }
     }
 }

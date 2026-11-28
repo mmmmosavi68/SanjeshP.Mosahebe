@@ -1,0 +1,180 @@
+﻿@using SanjeshP.Mosahebe.Presentation.ViewModels
+@model IEnumerable<FormItemFieldViewModel>
+
+@{
+    var formItemId = ViewData["FormItemId"] as int? ?? 0;
+    var i = 1;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <button class="btn btn-primary" onclick="AddFormItemField('@formItemId')">
+        افزودن رشته به آیتم فرم
+    </button>
+    <button type="button" id="btn_remove_selected_formitemfields" class="btn btn-danger" onclick="removeSelectedFieldsFromFormItem()" disabled>
+        حذف انتخاب‌شده‌ها (<span id="selected_formitemfields_count">0</span>)
+    </button>
+</div>
+
+<table class="table table-striped table-hover" id="tbl_formitemfields">
+    <thead>
+        <tr>
+            <th style="width:40px"><input type="checkbox" id="chk_all_formitemfields" /></th>
+            <th>#</th>
+            <th>رشته</th>
+            <th>کد استاندارد</th>
+            <th>عملیات</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr id="tr_@item.Id">
+                <td><input type="checkbox" class="formitemfield-chk" value="@item.Id" /></td>
+                <td>@i</td>
+                <td>@item.ExamFieldTitle</td>
+                <td>@(item.StandardCode?.ToString() ?? "-")</td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="removeFieldFromFormItem(@item.Id)">
+                        حذف
+                    </button>
+                </td>
+            </tr>
+            i++;
+        }
+    </tbody>
+</table>
+
+<script src="~/admin/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="~/admin/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/bootstrap-confirmation.min.js"></script>
+
+<script>
+    var currentFormItemId = '@formItemId';
+    var tblFormItemFields;
+
+    $(function () {
+        tblFormItemFields = $('#tbl_formitemfields').DataTable({
+            paging: true,
+            searching: true,
+            lengthChange: true,
+            ordering: true,
+            info: true,
+            autoWidth: false,
+            order: [[1, 'asc']],
+            columnDefs: [{ orderable: false, targets: [0, 4] }],
+            language: {
+                "sEmptyTable": "داده‌ای برای نمایش وجود ندارد",
+                "sSearch": "جستجو:",
+                "oPaginate": { "sNext": "بعدی", "sPrevious": "قبلی" }
+            }
+        });
+
+        // انتخاب همه (فقط ردیف‌های فیلترشده، در همه صفحه‌ها)
+        $('#chk_all_formitemfields').on('change', function () {
+            tblFormItemFields.$('.formitemfield-chk', { search: 'applied' }).prop('checked', this.checked);
+            updateFormItemFieldSelection();
+        });
+
+        $('#tbl_formitemfields').on('change', '.formitemfield-chk', updateFormItemFieldSelection);
+
+        tblFormItemFields.on('draw', updateFormItemFieldSelection);
+    });
+
+    function updateFormItemFieldSelection() {
+        var totalChecked = tblFormItemFields.$('.formitemfield-chk:checked').length;
+        var filteredTotal = tblFormItemFields.$('.formitemfield-chk', { search: 'applied' }).length;
+        var filteredChecked = tblFormItemFields.$('.formitemfield-chk:checked', { search: 'applied' }).length;
+
+        $('#selected_formitemfields_count').text(totalChecked);
+        $('#btn_remove_selected_formitemfields').prop('disabled', totalChecked === 0);
+
+        var all = document.getElementById('chk_all_formitemfields');
+        all.checked = filteredTotal > 0 && filteredChecked === filteredTotal;
+        all.indeterminate = filteredChecked > 0 && filteredChecked < filteredTotal;
+    }
+
+    // حذف گروهی
+    function removeSelectedFieldsFromFormItem() {
+        var checked = tblFormItemFields.$('.formitemfield-chk:checked');
+        var ids = checked.map(function () { return $(this).val(); }).get();
+
+        if (ids.length === 0) {
+            iziToast.warning({ message: 'هیچ رشته‌ای انتخاب نشده است.' });
+            return;
+        }
+
+        if (!confirm('آیا مطمئن هستید که می‌خواهید ' + ids.length + ' رشته انتخاب‌شده را حذف کنید؟')) return;
+
+        var url = '@Url.Action("RemoveFieldsFromFormItem", "FormItemField", new { area = "StudentForm" })';
+        var token = $('input[name="__RequestVerificationToken"]').first().val();
+        var btn = $('#btn_remove_selected_formitemfields');
+        btn.prop('disabled', true);
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            traditional: true,
+            data: { formItemId: currentFormItemId, ids: ids },
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            success: function (res) {
+                if (res && (res.success === true || res.isSuccess === true)) {
+                    tblFormItemFields.rows(checked.closest('tr')).remove().draw(false);
+                    $('#chk_all_formitemfields').prop('checked', false).prop('indeterminate', false);
+                    updateFormItemFieldSelection();
+                    iziToast.success({ message: res.message || 'رشته‌ها حذف شدند.' });
+                } else {
+                    btn.prop('disabled', false);
+                    iziToast.error({ message: (res && res.message) ? res.message : 'خطا در حذف رشته‌ها.' });
+                }
+            },
+            error: function (xhr) {
+                btn.prop('disabled', false);
+                var msg = 'خطایی رخ داده است.';
+                try {
+                    if (xhr.responseJSON && xhr.responseJSON.message)
+                        msg = xhr.responseJSON.message;
+                } catch (e) { }
+                iziToast.error({ message: msg });
+            }
+        });
+    }
+
+    // حذف تکی
+    function removeFieldFromFormItem(id) {
+        if (!confirm('آیا مطمئن هستید که می‌خواهید این رشته را حذف کنید؟')) return;
+
+        var url = '@Url.Action("RemoveFieldFromFormItem", "FormItemField", new { area = "StudentForm" })';
+        var token = $('input[name="__RequestVerificationToken"]').first().val();
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: { id: id },
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            success: function (res) {
+                if (res && (res.success === true || res.isSuccess === true)) {
+                    tblFormItemFields.row($("#tr_" + id)).remove().draw(false);
+                    updateFormItemFieldSelection();
+                    iziToast.success({ message: res.message || 'رشته حذف شد.' });
+                } else {
+                    iziToast.error({ message: (res && res.message) ? res.message : 'خطا در حذف رشته.' });
+                }
+            },
+            error: function (xhr) {
+                var msg = 'خطایی رخ داده است.';
+                try {
+                    if (xhr.responseJSON && xhr.responseJSON.message)
+                        msg = xhr.responseJSON.message;
+                } catch (e) { }
+                iziToast.error({ message: msg });
+            }
+        });
+    }
+
+    // باز کردن مودال افزودن رشته
+    function AddFormItemField(formItemId) {
+        var url = '@Url.Action("FieldsNotAssignedToFormItem", "FormItemField", new { area = "StudentForm" })'
+            + '?formItemId=' + encodeURIComponent(formItemId);
+        openModal('افزودن رشته به آیتم فرم', url, false);
+    }
+</script>
