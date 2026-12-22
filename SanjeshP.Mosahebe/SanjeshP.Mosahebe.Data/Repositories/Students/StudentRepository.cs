@@ -188,5 +188,77 @@ namespace SanjeshP.Mosahebe.Data.Repositories.Students
             return await Table // بدون NoTracking و Includeهای اضافی
          .FirstOrDefaultAsync(s => s.Id == id && !s.IsDeleted, cancellationToken);
         }
+
+
+        public async Task<(List<Student>, int totalCount)> GetPagedStudentsAsync(SearchPagingParameters parameters, int fieldId, bool IsPajoheshi, CancellationToken cancellationToken)
+        {
+            var query = TableNoTracking.Where(s => !s.IsDeleted && s.IsActive && s.IsPajoheshi == IsPajoheshi &&
+                        s.StudentFields.Any(sf => sf.ExamFieldId == fieldId && !sf.IsDeleted && sf.IsActive))
+                        .Include(ue => ue.StudentFields).ThenInclude(ue => ue.ExamField)
+                        .Include(i => i.InterviewScores)
+                        .AsQueryable();
+
+            // --- فیلترهای داینامیک ---
+            if (parameters.Filters?.Any() == true)
+            {
+                foreach (var filter in parameters.Filters)
+                {
+                    var keyword = filter.Value?.Trim().ToLower();
+                    if (string.IsNullOrEmpty(keyword)) continue;
+
+                    switch (filter.Key)
+                    {
+                        case "FirstName": query = query.Where(s => EF.Functions.Like(s.FirstName, $"%{keyword}%")); break;
+                        case "LastName": query = query.Where(s => EF.Functions.Like(s.LastName, $"%{keyword}%")); break;
+                        case "NationalCode": query = query.Where(s => EF.Functions.Like(s.NationalCode, $"%{keyword}%")); break;
+                        case "FatherName": query = query.Where(s => EF.Functions.Like(s.FatherName, $"%{keyword}%")); break;
+                        case "InterviewProcessStatus":
+                            if (int.TryParse(keyword, out int statusValue))
+                            {
+                                // تبدیل عدد به اینام اصلی
+                                var statusEnum = (Entities.Student.InterviewProcessStatus)statusValue;
+                                query = query.Where(s => s.InterviewProcessStatus == statusEnum);
+                            }
+                            else
+                            {
+                                // جستجو بر اساس کلمات فارسی (اگر کاربر دستی تایپ کرد)
+                                if ("فعال".Contains(keyword))
+                                    query = query.Where(s => s.InterviewProcessStatus == InterviewProcessStatus.Active);
+                                else if ("تکمیل".Contains(keyword))
+                                    query = query.Where(s => s.InterviewProcessStatus == InterviewProcessStatus.Completed);
+                                else if ("شروع".Contains(keyword) || "نشده".Contains(keyword))
+                                    query = query.Where(s => s.InterviewProcessStatus == InterviewProcessStatus.NotStarted);
+                            }
+                            break;
+                        case "PassedStation":
+                            if (int.TryParse(keyword, out int ps))
+                                query = query.Where(s => s.InterviewScores.Select(x => x.StationId).Distinct().Count() == ps);
+                            break;
+                    }
+                }
+            }
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            // --- مرتب‌سازی داینامیک ---
+            if (!string.IsNullOrWhiteSpace(parameters.SortColumn))
+            {
+                query = parameters.SortColumn switch
+                {
+                    "FirstName" => parameters.SortAscending ? query.OrderBy(u => u.FirstName) : query.OrderByDescending(u => u.FirstName),
+                    "LastName" => parameters.SortAscending ? query.OrderBy(u => u.LastName) : query.OrderByDescending(u => u.LastName),
+                    "NationalCode" => parameters.SortAscending ? query.OrderBy(u => u.NationalCode) : query.OrderByDescending(u => u.NationalCode),
+                    "InterviewProcessStatus" => parameters.SortAscending ? query.OrderBy(u => u.InterviewProcessStatus) : query.OrderByDescending(u => u.InterviewProcessStatus),
+                    "PassedStation" => parameters.SortAscending ?
+                        query.OrderBy(u => u.InterviewScores.Select(x => x.StationId).Distinct().Count()) :
+                        query.OrderByDescending(u => u.InterviewScores.Select(x => x.StationId).Distinct().Count()),
+                    _ => query.OrderByDescending(u => u.Id)
+                };
+            }
+            else { query = query.OrderByDescending(u => u.Id); }
+
+            var users = await query.Skip((parameters.PageIndex - 1) * parameters.PageSize).Take(parameters.PageSize).ToListAsync(cancellationToken);
+            return (users, totalCount);
+        }
     }
 }

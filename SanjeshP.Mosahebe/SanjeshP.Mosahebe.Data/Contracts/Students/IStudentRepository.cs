@@ -31,6 +31,7 @@ namespace SanjeshP.Mosahebe.Data.Contracts.Students
         Task UpdateStudentAsync(Student student, CancellationToken cancellationToken);
         Task<Student> GetStudentByIdDontRelationAsync(int id, CancellationToken cancellationToken);
 
-        
+        Task<(List<Student>, int totalCount)> GetPagedStudentsAsync(SearchPagingParameters parameters, int fieldId, bool IsPajoheshi, CancellationToken cancellationToken);
+
     }
 }
