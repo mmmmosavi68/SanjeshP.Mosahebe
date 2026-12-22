@@ -1,11 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using SanjeshP.Mosahebe.Data.Contracts.StudentForm;
 using SanjeshP.Mosahebe.Data.Contracts.Students;
 using SanjeshP.Mosahebe.Data.Contracts.Users;
-using SanjeshP.Mosahebe.Data.Repositories.Students;
-using SanjeshP.Mosahebe.Presentation.Controllers;
 using System.Collections.Generic;
 using System.Linq;
 using System;
@@ -18,13 +14,8 @@ using SanjeshP.Mosahebe.WebFramework.Api;
 using System.Security.Claims;
 using AutoMapper;
 using SanjeshP.Mosahebe.Data.Contracts.Interview;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.DependencyInjection;
 using SanjeshP.Mosahebe.Common;
-using SanjeshP.Mosahebe.Data.Repositories.Users;
-using SanjeshP.Mosahebe.Web.Areas.User.ViewModels.User;
 using SanjeshP.Mosahebe.Web.SharedViewModels;
-using static SanjeshP.Mosahebe.Web.Areas.User.Controllers.UsersController;
 
 namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
 {
@@ -38,7 +29,6 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
         private readonly IExamRepository _examRepository;
         private readonly IExamFieldRepository _examFieldRepository;
         private readonly IStationRepository _stationRepository;
-        private readonly IInterviewScoreRepository _interviewScoreRepository;
 
         public ManageStudentsController(IMapper mapper,
             ILogger<ManageStudentsController> logger,
@@ -46,8 +36,8 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
             IStudentRepository studentRepository,
             IExamRepository examRepository,
             IExamFieldRepository examFieldRepository,
-            IStationRepository stationRepository,
-            IInterviewScoreRepository interviewScoreRepository)
+            IStationRepository stationRepository
+            )
         {
             this._mapper = mapper;
             _logger = logger;
@@ -56,7 +46,6 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
             _examRepository = examRepository;
             _examFieldRepository = examFieldRepository;
             this._stationRepository = stationRepository;
-            this._interviewScoreRepository = interviewScoreRepository;
         }
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
