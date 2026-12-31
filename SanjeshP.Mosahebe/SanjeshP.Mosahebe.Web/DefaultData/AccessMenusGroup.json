@@ -505,15 +505,26 @@
       "listMenu": null,
       "userGroup": null
     },
-    {
-      "groupId": "29f48a89-338f-4a3e-b971-eb15f525f932",
-      "menuId": "9178da0f-0e4c-46a1-94fe-fdfdf9f21a5c",
-      "isActive": true,
-      "isDelete": false,
-      "createDate": "2024-03-11T09:11:19.0776774",
-      "creator": "00000000-0000-0000-0000-000000000000",
-      "hostIp": "::1",
-      "listMenu": null,
-      "userGroup": null
-    }
-  ]
+  {
+    "groupId": "29f48a89-338f-4a3e-b971-eb15f525f932",
+    "menuId": "9178da0f-0e4c-46a1-94fe-fdfdf9f21a5c",
+    "isActive": true,
+    "isDelete": false,
+    "createDate": "2024-03-11T09:11:19.0776774",
+    "creator": "00000000-0000-0000-0000-000000000000",
+    "hostIp": "::1",
+    "listMenu": null,
+    "userGroup": null
+  },
+  {
+    "groupId": "29f48a89-338f-4a3e-b971-eb15f525f932",
+    "menuId": "d8a61f42-7c93-4e51-9b26-5f0a3d8c714e",
+    "isActive": true,
+    "isDelete": false,
+    "createDate": "2026-12-31T12:00:00",
+    "creator": "29f48a89-338f-4a3e-b971-eb15f525f920",
+    "hostIp": "::1",
+    "listMenu": null,
+    "userGroup": null
+  }
+ ]

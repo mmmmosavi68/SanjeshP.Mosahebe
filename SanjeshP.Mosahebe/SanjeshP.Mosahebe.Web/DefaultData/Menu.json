@@ -2280,5 +2280,26 @@
     "CssClass": "nav-item",
     "Icon": "fa fa-home",
     "Link": "No Link"
+  },
+  {
+    "Id": "D8A61F42-7C93-4E51-9B26-5F0A3D8C714E",
+    "CreatedDate": "2026-12-31 12:00:00.0000000",
+    "UpdatedDate": null,
+    "IsActive": 1,
+    "IsDeleted": 0,
+    "CreatedBy": "29F48A89-338F-4A3E-B971-EB15F525F920",
+    "HostIp": "::1",
+    "MenuTitle": "سوابق ایستگاه‌های داوطلب",
+    "ParentId": "4BED142B-861C-4621-899E-8A4437E05D51",
+    "PageCode": 10331,
+    "Path": null,
+    "Area": "StudentForm",
+    "ControllerName": "ManageStudents",
+    "ActionName": "StudentStationHistory",
+    "ShowMenu": 0,
+    "CssClass": "nav-item",
+    "Icon": "fa fa-users",
+    "Link": "No Link",
+    "MenuId ": null
   }
 ]

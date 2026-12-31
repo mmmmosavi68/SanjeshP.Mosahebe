@@ -62,5 +62,28 @@ namespace SanjeshP.Mosahebe.Data.Repositories.Interview
                    .OrderByDescending(s => s.CreatedDate)
                    .ToListAsync(cancellationToken);
         }
+
+
+
+        public async Task<List<Station>> GetStationsByIdsAsync(
+    IEnumerable<int> stationIds,
+    CancellationToken cancellationToken)
+        {
+            if (stationIds == null)
+                return new List<Station>();
+
+            var ids = stationIds
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (ids.Count == 0)
+                return new List<Station>();
+
+            return await TableNoTracking
+                .Where(s => !s.IsDeleted && ids.Contains(s.Id))
+                .OrderBy(s => s.Name)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

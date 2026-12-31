@@ -17,5 +17,10 @@ namespace SanjeshP.Mosahebe.Data.Contracts.Interview
         Task AddStationAsync(Station station, CancellationToken cancellationToken);
         Task UpdateStationAsync(Station station, CancellationToken cancellationToken);
         Task DeleteStationAsync(int id, CancellationToken cancellationToken);
+
+
+        Task<List<Station>> GetStationsByIdsAsync(
+    IEnumerable<int> stationIds,
+    CancellationToken cancellationToken);
     }
 }

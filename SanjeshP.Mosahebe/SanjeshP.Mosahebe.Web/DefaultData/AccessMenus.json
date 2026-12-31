@@ -288,5 +288,15 @@
     "HostIp": "::1",
     "UserId": "29F48A89-338F-4A3E-B971-EB15F525F920",
     "MenuId": "5A13F13C-982D-432D-B5F4-E8B525E6C460"
+  },
+  {
+    "CreatedDate": "2026-12-31 12:00:00.0000000",
+    "UpdatedDate": null,
+    "IsActive": 1,
+    "IsDeleted": 0,
+    "CreatedBy": "29F48A89-338F-4A3E-B971-EB15F525F920",
+    "HostIp": "::1",
+    "UserId": "29F48A89-338F-4A3E-B971-EB15F525F920",
+    "MenuId": "D8A61F42-7C93-4E51-9B26-5F0A3D8C714E"
   }
 ]

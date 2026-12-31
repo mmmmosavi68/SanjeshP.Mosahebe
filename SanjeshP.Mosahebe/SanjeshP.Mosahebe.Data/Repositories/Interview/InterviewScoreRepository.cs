@@ -74,7 +74,7 @@ namespace SanjeshP.Mosahebe.Data.Repositories.Interview
                         s.StudentId == studentId &&
                         s.StationId == stationId &&
                         s.QuestionId == questionId &&
-                        s.UserId==userId)
+                        s.UserId == userId)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 double calculatedScore = (double)score * maxValue;
@@ -116,6 +116,40 @@ namespace SanjeshP.Mosahebe.Data.Repositories.Interview
                 .Where(iscore => !iscore.IsDeleted
                                  && studentIds.Contains(iscore.StudentId)
                                  && iscore.StationId == stationId)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+
+        public async Task<List<InterviewScore>> GetStudentScoresWithUsersAsync(int studentId, IEnumerable<int> stationIds, CancellationToken cancellationToken)
+        {
+            if (stationIds == null)
+                return new List<InterviewScore>();
+
+            var ids = stationIds.Distinct().ToList();
+
+            if (ids.Count == 0)
+                return new List<InterviewScore>();
+
+            return await TableNoTracking
+                .Where(score =>
+                    !score.IsDeleted &&
+                    score.StudentId == studentId &&
+                    ids.Contains(score.StationId))
+                .Include(score => score.User)
+                    .ThenInclude(user => user.UserProfiles)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        public async Task<List<InterviewScore>> GetStudentScoresWithUsersAsync(int studentId, CancellationToken cancellationToken)
+        {
+            return await TableNoTracking
+                .Where(score =>
+                    !score.IsDeleted &&
+                    score.StudentId == studentId)
+                .Include(score => score.User)
+                    .ThenInclude(user => user.UserProfiles)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
         }

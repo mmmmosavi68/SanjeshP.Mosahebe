@@ -29,6 +29,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
         private readonly IExamRepository _examRepository;
         private readonly IExamFieldRepository _examFieldRepository;
         private readonly IStationRepository _stationRepository;
+        private readonly IInterviewScoreRepository _interviewScoreRepository;
 
         public ManageStudentsController(IMapper mapper,
             ILogger<ManageStudentsController> logger,
@@ -36,7 +37,8 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
             IStudentRepository studentRepository,
             IExamRepository examRepository,
             IExamFieldRepository examFieldRepository,
-            IStationRepository stationRepository
+            IStationRepository stationRepository,
+            IInterviewScoreRepository interviewScoreRepository
             )
         {
             this._mapper = mapper;
@@ -46,6 +48,7 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
             _examRepository = examRepository;
             _examFieldRepository = examFieldRepository;
             this._stationRepository = stationRepository;
+            _interviewScoreRepository = interviewScoreRepository;
         }
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
@@ -365,5 +368,113 @@ namespace SanjeshP.Mosahebe.Web.Areas.StudentForm.Controllers
             }
         }
         #endregion
+
+
+
+
+        #region سوابق ایستگاه‌ها و اساتید داوطلب
+
+        [HttpGet]
+        public async Task<IActionResult> StudentStationHistory(
+            int studentId,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (studentId <= 0)
+                    return BadRequest("شناسه داوطلب معتبر نیست.");
+
+                var model = new StudentStationHistoryViewModel
+                {
+                    StudentId = studentId,
+                    Stations = new List<StudentStationHistoryItemViewModel>()
+                };
+
+                // دریافت تمام نمرات داوطلب در تمام رشته‌ها
+                var scores = await _interviewScoreRepository
+                    .GetStudentScoresWithUsersAsync(
+                        studentId,
+                        cancellationToken);
+
+                if (scores == null || scores.Count == 0)
+                    return PartialView("StudentStationHistory", model);
+
+                // استخراج شناسه ایستگاه‌های دارای نمره
+                var stationIds = scores
+                    .Where(score => !score.IsDeleted)
+                    .Select(score => score.StationId)
+                    .Distinct()
+                    .ToList();
+
+                if (stationIds.Count == 0)
+                    return PartialView("StudentStationHistory", model);
+
+                // دریافت اطلاعات ایستگاه‌ها بدون محدودیت رشته
+                var stations = await _stationRepository
+                    .GetStationsByIdsAsync(
+                        stationIds,
+                        cancellationToken);
+
+                if (stations == null || stations.Count == 0)
+                    return PartialView("StudentStationHistory", model);
+
+                // تهیه خروجی به تفکیک ایستگاه و بر اساس زمان ثبت نمره
+                model.Stations = stations
+                    .Select(station =>
+                    {
+                        var stationScores = scores
+                            .Where(score =>
+                                !score.IsDeleted &&
+                                score.StationId == station.Id &&
+                                score.User != null)
+                            .ToList();
+
+                        var teachers = stationScores
+                            .GroupBy(score => score.UserId)
+                            .Select(group => group.First())
+                            .SelectMany(score =>
+                                score.User.UserProfiles
+                                ?? Enumerable.Empty<SanjeshP.Mosahebe.Entities.User.UserProfile>())
+                            .Select(profile =>
+                                $"{profile.FirstName} {profile.LastName}".Trim())
+                            .Where(name => !string.IsNullOrWhiteSpace(name))
+                            .Distinct()
+                            .ToList();
+
+                        return new
+                        {
+                            Station = new StudentStationHistoryItemViewModel
+                            {
+                                StationId = station.Id,
+                                StationName = station.Name,
+                                TeacherNames = teachers
+                            },
+
+                            FirstScoreDate = stationScores
+                                .Min(score => score.CreatedDate)
+                        };
+                    })
+                    .Where(item => item.Station.TeacherNames.Count > 0)
+                    .OrderBy(item => item.FirstScoreDate)
+                    .Select(item => item.Station)
+                    .ToList();
+
+                return PartialView("StudentStationHistory", model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "خطا در دریافت سوابق ایستگاه‌های داوطلب {StudentId}",
+                    studentId);
+
+                return StatusCode(
+                    500,
+                    "خطا در دریافت سوابق ایستگاه‌های داوطلب");
+            }
+        }
+
+        #endregion
+
     }
 }

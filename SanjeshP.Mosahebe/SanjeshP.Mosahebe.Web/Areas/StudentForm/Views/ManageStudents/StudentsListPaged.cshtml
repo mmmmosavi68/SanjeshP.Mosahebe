@@ -169,6 +169,11 @@
                                 <button class="btn btn-sm btn-outline-primary" onclick="Edit('@item.Id')" title="ویرایش">
                                     <i class="fa fa-edit"></i>
                                 </button>
+                                <button class="btn btn-sm btn-outline-success"
+                onclick="ShowStudentStationHistory('@item.Id')"
+                title="مشاهده اساتید ثبت‌کننده نمره">
+            <i class="fa fa-users"></i>
+        </button>
                             </div>
                         </td>
                     </tr>
@@ -270,4 +275,20 @@
             loadStudents(1);
         }
     }
+    function ShowStudentStationHistory(studentId) {
+
+    if (!studentId) {
+        alert('شناسه داوطلب معتبر نیست.');
+        return;
+    }
+
+    if (typeof openModal === "function") {
+        openModal(
+            'اساتید ثبت‌کننده نمره در ایستگاه‌ها',
+            '/StudentForm/ManageStudents/StudentStationHistory?studentId=' +
+                encodeURIComponent(studentId),
+            true
+        );
+    }
+}
 </script>

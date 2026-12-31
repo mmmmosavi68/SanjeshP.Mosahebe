@@ -1,0 +1,56 @@
+﻿```cshtml
+@model SanjeshP.Mosahebe.Web.Areas.StudentForm.ViewModels.StudentStationHistoryViewModel
+
+@{
+    Layout = null;
+}
+
+<div class="container-fluid p-3" dir="rtl">
+
+    @if (Model?.Stations == null || !Model.Stations.Any())
+    {
+        <div class="alert alert-info text-center mb-0">
+            <i class="fa fa-info-circle ml-2"></i>
+            برای این داوطلب هنوز نمره‌ای در هیچ ایستگاهی ثبت نشده است.
+        </div>
+    }
+    else
+    {
+        <div class="list-group">
+
+            @foreach (var station in Model.Stations)
+            {
+                <div class="list-group-item mb-2 rounded border">
+
+                    <h6 class="mb-3 text-primary">
+                        <i class="fa fa-map-marker ml-2"></i>
+                        @station.StationName
+                    </h6>
+
+                    @if (station.TeacherNames != null && station.TeacherNames.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var teacher in station.TeacherNames)
+                            {
+                                <span class="badge bg-light text-dark border p-2">
+                                    <i class="fa fa-user ml-1"></i>
+                                    @teacher
+                                </span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <small class="text-muted">
+                            نام استادی برای این ایستگاه ثبت نشده است.
+                        </small>
+                    }
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+```
